@@ -270,7 +270,8 @@ def _stream(model, window_sample, n_chunks, sig, gen, dev, rule, history_noise, 
                 kvs.ca_kv, kvs.chunks_kv = ca, [_moved(model, *hist_kv[i], dev, tables) for i in range(j, k)]
             else:
                 for c in range(k - j):                             # the history of this span, re-run
-                    kvs.add_chunk(c, *hist_lat[j + c])
+                    h, ht = hist_lat[j + c]
+                    kvs.add_chunk(c, h, model_t=ht)
         noise = torch.randn(chunk_shape(), generator=gen).to(dev)
         e = exit_steps[k] if exit_steps is not None else None
         last_kv = HISTORY_FROM_LAST_STEP and not train and kv_reuse and k > j and k < n_chunks - 1
